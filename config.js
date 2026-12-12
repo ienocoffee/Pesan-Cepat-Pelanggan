@@ -1,5 +1,5 @@
 // Tempel URL Web App Google Apps Script (/exec) yang sama dengan aplikasi Kasir POS di sini:
-const DEFAULT_GSHEET_URL = '';
+const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbx2P79ujg4kmoO6kPQCkJdeoGsbUlO7roc_X4iOmQ3j0Sh3Y8zFXmoII_eJ2Be82F2b/exec';
 
 const CUST_STORAGE_KEY = 'PESAN_CEPAT_CFG_V1';
 
@@ -22,7 +22,7 @@ function loadCustomerConfig() {
       cachedData: parsed.cachedData || null
     };
   } catch (e) {
-    return { gsheetUrl: DEFAULT_GSHEET_URL, settingsPin: '1234', cachedData: null };
+    return { gsheetUrl: DEFAULT_GSHEET_URL, settingsPin: '1420', cachedData: null };
   }
 }
 
