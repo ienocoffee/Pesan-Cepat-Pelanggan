@@ -23,7 +23,6 @@
     </div>
     <div class="header-tools">
       <button class="btn-icon" onclick="loadStoreData(true)" title="Segarkan Menu">🔄</button>
-      <button class="btn-icon" onclick="openCustomerSettings()" title="Pengaturan Toko">🔒</button>
     </div>
   </header>
 
@@ -38,7 +37,7 @@
 
     <div id="active-promos-banner" class="promo-banner hidden"></div>
 
-    <!-- GRID MENU PRODUK (LEBIH LEGA DI LAYAR PONSEL) -->
+    <!-- GRID MENU PRODUK -->
     <section id="customer-menu-grid" class="menu-grid"></section>
   </main>
 
@@ -93,18 +92,18 @@
             <label>Waktu Pengambilan di Kedai (10:00 - 21:00) *</label>
             <select id="order-pickup" required>
               <option value="">-- Pilih Jam Pengambilan --</option>
-              <option value="10:00">10:00 WIB</option>
-              <option value="11:00">11:00 WIB</option>
-              <option value="12:00">12:00 WIB</option>
-              <option value="13:00">13:00 WIB</option>
-              <option value="14:00">14:00 WIB</option>
-              <option value="15:00">15:00 WIB</option>
-              <option value="16:00">16:00 WIB</option>
-              <option value="17:00">17:00 WIB</option>
-              <option value="18:00">18:00 WIB</option>
-              <option value="19:00">19:00 WIB</option>
-              <option value="20:00">20:00 WIB</option>
-              <option value="21:00">21:00 WIB</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="12:00">12:00</option>
+              <option value="13:00">13:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+              <option value="19:00">19:00</option>
+              <option value="20:00">20:00</option>
+              <option value="21:00">21:00</option>
             </select>
           </div>
 
@@ -129,44 +128,6 @@
       </div>
     </div>
   </div>
-
-  <!-- HALAMAN PENGATURAN (TERKUNCI PIN) -->
-  <main id="view-settings" class="container hidden">
-    <div class="checkout-card">
-      <div class="settings-header">
-        <h2>Pengaturan Aplikasi Pelanggan</h2>
-        <button class="btn-secondary" onclick="closeCustomerSettings()">← Kembali ke Menu</button>
-      </div>
-
-      <div class="form-group">
-        <label>URL Web App Google Apps Script (Sama dengan Kasir)</label>
-        <input type="url" id="cfg-gsheet-url" placeholder="https://google.com" />
-      </div>
-
-      <div class="form-group">
-        <label>Ubah PIN Pengaturan Halaman Ini</label>
-        <input type="password" id="cfg-pin" placeholder="Default: 1234" />
-      </div>
-
-      <hr class="divider" />
-
-      <h3>Upload Gambar QRIS Pembayaran Kedai</h3>
-      <div class="form-group">
-        <input type="file" id="cfg-qris-file" accept="image/*" onchange="handleQrisUpload(event)" />
-      </div>
-      <img id="cfg-qris-preview" src="" alt="QRIS Kedai" class="preview-img hidden" />
-
-      <hr class="divider" />
-
-      <h3>Tambah / Ubah Foto Menu Produk</h3>
-      <p class="qris-note">Foto akan dikompresi otomatis dan dikirim ke Google Sheets agar tampil di katalog pelanggan.</p>
-      <div id="settings-menu-photo-list" class="photo-admin-list"></div>
-
-      <button class="btn-primary full-width mt-1" id="btn-save-assets" onclick="saveCustomerSettings()">
-        Simpan & Kirim Foto ke Cloud
-      </button>
-    </div>
-  </main>
 
   <!-- MODAL SUKSES ORDER -->
   <div id="modal-success" class="modal-overlay hidden">
