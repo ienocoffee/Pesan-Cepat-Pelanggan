@@ -3,8 +3,6 @@ let storePromos = [];
 let storeInfo = {};
 let customerCart = [];
 let proofBase64 = '';
-let draftQrisBase64 = '';
-let draftMenuPhotos = {};
 let lastCompletedOrder = null;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -41,8 +39,8 @@ function closeCheckoutModal() {
 async function loadStoreData(showAlert = false) {
   const url = customerConfig.gsheetUrl;
   if (!url) {
-    document.getElementById('cust-store-name').textContent = 'Kedai (Belum Terhubung Cloud)';
-    if (showAlert) alert('URL Google Apps Script belum diatur. Klik ikon kunci (🔒) di pojok kanan atas untuk mengatur.');
+    document.getElementById('cust-store-name').textContent = 'Kedai (URL Belum Diatur)';
+    if (showAlert) alert('URL Google Apps Script belum diisi di file config.js.');
     return;
   }
 
@@ -53,10 +51,10 @@ async function loadStoreData(showAlert = false) {
       customerConfig.cachedData = data;
       saveCustomerConfig();
       applyLoadedStoreData(data);
-      if (showAlert) alert('Data menu, promo, dan profil kedai berhasil diperbarui!');
+      if (showAlert) alert('Menu, foto, promo, dan QRIS kedai berhasil diperbarui!');
     }
   } catch (err) {
-    if (showAlert) alert('Gagal mengambil data dari Google Sheets. Periksa koneksi internet atau URL Web App.');
+    if (showAlert) alert('Gagal mengambil data dari Google Sheets. Periksa koneksi internet Anda.');
   }
 }
 
@@ -96,7 +94,7 @@ function applyLoadedStoreData(data) {
   if (storeInfo.qrisImage) {
     qrisArea.innerHTML = `<img src="${storeInfo.qrisImage}" alt="QRIS Pembayaran" class="qris-img" />`;
   } else {
-    qrisArea.innerHTML = `<p class="empty-msg">Gambar QRIS belum diunggah oleh admin.</p>`;
+    qrisArea.innerHTML = `<p class="empty-msg">Gambar QRIS belum diunggah oleh admin kasir.</p>`;
   }
 
   const catSelect = document.getElementById('menu-category');
@@ -518,123 +516,4 @@ function resetAfterOrder() {
   document.getElementById('proof-preview').classList.add('hidden');
   renderCustomerCart();
   renderCustomerMenu();
-}
-
-// PENGATURAN TERKUNCI PIN
-function openCustomerSettings() {
-  const validPin = String(customerConfig.settingsPin || '1234').trim();
-  const input = prompt('Masukkan PIN Pengaturan:');
-  if (input === null) return;
-  if (input.trim() !== validPin) {
-    alert('PIN salah! Akses ditolak.');
-    return;
-  }
-
-  document.getElementById('cfg-gsheet-url').value = customerConfig.gsheetUrl || '';
-  document.getElementById('cfg-pin').value = validPin;
-
-  const qrisPrev = document.getElementById('cfg-qris-preview');
-  if (storeInfo.qrisImage) {
-    qrisPrev.src = storeInfo.qrisImage;
-    qrisPrev.classList.remove('hidden');
-  } else {
-    qrisPrev.classList.add('hidden');
-  }
-
-  draftQrisBase64 = '';
-  draftMenuPhotos = {};
-
-  const listEl = document.getElementById('settings-menu-photo-list');
-  if (storeProducts.length === 0) {
-    listEl.innerHTML = `<p class="empty-msg">Belum ada data produk dari Kasir POS. Pastikan URL Web App sudah terhubung.</p>`;
-  } else {
-    listEl.innerHTML = storeProducts.map(p => `
-      <div class="photo-admin-row">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <img id="adm-thumb-${p.id}" src="${p.image || ''}" alt="" />
-          <div>
-            <strong>${p.name}</strong><br>
-            <small>${p.category} • ${formatRupiah(p.price)}</small>
-          </div>
-        </div>
-        <div style="width:140px;">
-          <input type="file" accept="image/*" onchange="handleMenuPhotoChange(event, '${p.id}')" />
-        </div>
-      </div>
-    `).join('');
-  }
-
-  document.getElementById('view-order').classList.add('hidden');
-  document.getElementById('floating-cart-bar').classList.add('hidden');
-  document.getElementById('view-settings').classList.remove('hidden');
-}
-
-function closeCustomerSettings() {
-  document.getElementById('view-settings').classList.add('hidden');
-  document.getElementById('view-order').classList.remove('hidden');
-  if (customerCart.length > 0) {
-    document.getElementById('floating-cart-bar').classList.remove('hidden');
-  }
-}
-
-async function handleQrisUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  draftQrisBase64 = await compressImageToBase64(file, 450, 0.7);
-  const prev = document.getElementById('cfg-qris-preview');
-  prev.src = draftQrisBase64;
-  prev.classList.remove('hidden');
-}
-
-async function handleMenuPhotoChange(event, productId) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const compressed = await compressImageToBase64(file, 360, 0.65);
-  draftMenuPhotos[productId] = compressed;
-  const thumb = document.getElementById(`adm-thumb-${productId}`);
-  if (thumb) thumb.src = compressed;
-}
-
-async function saveCustomerSettings() {
-  const newUrl = document.getElementById('cfg-gsheet-url').value.trim();
-  const newPin = document.getElementById('cfg-pin').value.trim() || '1234';
-
-  customerConfig.gsheetUrl = newUrl;
-  customerConfig.settingsPin = newPin;
-  saveCustomerConfig();
-
-  if (!newUrl) {
-    alert('Pengaturan lokal disimpan. Isi URL Web App Google Apps Script untuk sinkronisasi cloud.');
-    return;
-  }
-
-  const btn = document.getElementById('btn-save-assets');
-  btn.disabled = true;
-  btn.textContent = '⏳ Menyimpan ke Google Sheets...';
-
-  try {
-    if (draftQrisBase64 || Object.keys(draftMenuPhotos).length > 0) {
-      await fetch(newUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'SAVE_CUSTOMER_ASSETS',
-          qrisImage: draftQrisBase64 || null,
-          menuPhotos: draftMenuPhotos
-        })
-      });
-    }
-
-    setTimeout(async () => {
-      await loadStoreData(false);
-      alert('Pengaturan, foto menu, dan QRIS berhasil disimpan ke Cloud!');
-      closeCustomerSettings();
-    }, 1200);
-  } catch (err) {
-    alert('Gagal menyimpan aset ke cloud. Periksa koneksi internet Anda.');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Simpan & Kirim Foto ke Cloud';
-  }
 }
