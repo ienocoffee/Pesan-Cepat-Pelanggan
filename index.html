@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pesan Cepat Pelanggan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER IDENTITAS KEDAI -->
+  <header class="store-header">
+    <div class="store-profile">
+      <img id="cust-store-logo" src="" alt="Logo Kedai" class="store-logo hidden" />
+      <div class="store-meta">
+        <h1 id="cust-store-name">Memuat Kedai...</h1>
+        <p id="cust-store-address" class="meta-line"></p>
+        <div class="meta-badges">
+          <span id="cust-store-wa" class="meta-pill hidden"></span>
+          <span id="cust-store-social" class="meta-pill hidden"></span>
+        </div>
+      </div>
+    </div>
+    <div class="header-tools">
+      <button class="btn-icon" onclick="loadStoreData(true)" title="Segarkan Menu">🔄</button>
+      <button class="btn-icon" onclick="openCustomerSettings()" title="Pengaturan Toko">🔒</button>
+    </div>
+  </header>
+
+  <!-- HALAMAN UTAMA: KATALOG MENU PENUH DI LAYAR -->
+  <main id="view-order" class="container">
+    <div class="search-bar">
+      <input type="text" id="menu-search" placeholder="Cari minuman atau makanan..." oninput="renderCustomerMenu()" />
+      <select id="menu-category" onchange="renderCustomerMenu()">
+        <option value="ALL">Semua Menu</option>
+      </select>
+    </div>
+
+    <div id="active-promos-banner" class="promo-banner hidden"></div>
+
+    <!-- GRID MENU PRODUK (LEBIH LEGA DI LAYAR PONSEL) -->
+    <section id="customer-menu-grid" class="menu-grid"></section>
+  </main>
+
+  <!-- BILAH KERANJANG MELAYANG DI BAWAH LAYAR PONSEL -->
+  <div id="floating-cart-bar" class="floating-cart-bar hidden" onclick="openCheckoutModal()">
+    <div class="floating-cart-info">
+      <span id="floating-cart-count" class="cart-badge">0 Item</span>
+      <strong id="floating-cart-total">Rp 0</strong>
+    </div>
+    <span class="floating-cart-cta">Lihat Keranjang & Checkout →</span>
+  </div>
+
+  <!-- MODAL POPUP KERANJANG & CHECKOUT -->
+  <div id="modal-checkout" class="modal-overlay hidden">
+    <div class="modal-card checkout-popup-card">
+      <div class="popup-header">
+        <h2>Keranjang & Checkout</h2>
+        <button type="button" class="btn-close-popup" onclick="closeCheckoutModal()">✕</button>
+      </div>
+
+      <div class="popup-scroll-body">
+        <div id="cust-cart-list" class="cart-list">
+          <p class="empty-msg">Belum ada menu dipilih.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Promo Tersedia</label>
+          <select id="cust-promo-select" onchange="recalculateCustomerTotal()">
+            <option value="">-- Tanpa Promo --</option>
+          </select>
+        </div>
+
+        <div class="price-summary">
+          <div><span>Subtotal</span><span id="cust-subtotal">Rp 0</span></div>
+          <div><span>Potongan Promo</span><span id="cust-discount" class="text-green">- Rp 0</span></div>
+          <div class="grand-total"><span>Total Bayar (QRIS)</span><span id="cust-total">Rp 0</span></div>
+        </div>
+
+        <hr class="divider" />
+
+        <form id="checkout-form" onsubmit="submitFastOrder(event)">
+          <h3>Data Pengambilan (Wajib Diisi)</h3>
+          <div class="form-group">
+            <label>Nama Pelanggan *</label>
+            <input type="text" id="order-name" required placeholder="Masukkan nama Anda" />
+          </div>
+          <div class="form-group">
+            <label>Nomor WhatsApp Aktif *</label>
+            <input type="tel" id="order-wa" required placeholder="Contoh: 081234567890" />
+          </div>
+          <div class="form-group">
+            <label>Waktu Pengambilan di Kedai (10:00 - 21:00) *</label>
+            <select id="order-pickup" required>
+              <option value="">-- Pilih Jam Pengambilan --</option>
+              <option value="10:00">10:00 WIB</option>
+              <option value="11:00">11:00 WIB</option>
+              <option value="12:00">12:00 WIB</option>
+              <option value="13:00">13:00 WIB</option>
+              <option value="14:00">14:00 WIB</option>
+              <option value="15:00">15:00 WIB</option>
+              <option value="16:00">16:00 WIB</option>
+              <option value="17:00">17:00 WIB</option>
+              <option value="18:00">18:00 WIB</option>
+              <option value="19:00">19:00 WIB</option>
+              <option value="20:00">20:00 WIB</option>
+              <option value="21:00">21:00 WIB</option>
+            </select>
+          </div>
+
+          <div class="qris-box">
+            <h3>Pembayaran Khusus QRIS</h3>
+            <p class="qris-note">Scan kode QRIS di bawah ini sesuai total tagihan, lalu unggah bukti transfer.</p>
+            <div id="qris-display-area">
+              <p class="empty-msg">Gambar QRIS belum diunggah oleh admin.</p>
+            </div>
+
+            <div class="form-group mt-1">
+              <label>Upload Bukti Pembayaran (Wajib Gambar) *</label>
+              <input type="file" id="order-proof" accept="image/*" required onchange="previewProofImage(event)" />
+            </div>
+            <img id="proof-preview" src="" alt="Preview Bukti Bayar" class="preview-img hidden" />
+          </div>
+
+          <button type="submit" id="btn-submit-order" class="btn-primary full-width mt-1">
+            Kirim Pesanan ke Kasir
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN PENGATURAN (TERKUNCI PIN) -->
+  <main id="view-settings" class="container hidden">
+    <div class="checkout-card">
+      <div class="settings-header">
+        <h2>Pengaturan Aplikasi Pelanggan</h2>
+        <button class="btn-secondary" onclick="closeCustomerSettings()">← Kembali ke Menu</button>
+      </div>
+
+      <div class="form-group">
+        <label>URL Web App Google Apps Script (Sama dengan Kasir)</label>
+        <input type="url" id="cfg-gsheet-url" placeholder="https://google.com" />
+      </div>
+
+      <div class="form-group">
+        <label>Ubah PIN Pengaturan Halaman Ini</label>
+        <input type="password" id="cfg-pin" placeholder="Default: 1234" />
+      </div>
+
+      <hr class="divider" />
+
+      <h3>Upload Gambar QRIS Pembayaran Kedai</h3>
+      <div class="form-group">
+        <input type="file" id="cfg-qris-file" accept="image/*" onchange="handleQrisUpload(event)" />
+      </div>
+      <img id="cfg-qris-preview" src="" alt="QRIS Kedai" class="preview-img hidden" />
+
+      <hr class="divider" />
+
+      <h3>Tambah / Ubah Foto Menu Produk</h3>
+      <p class="qris-note">Foto akan dikompresi otomatis dan dikirim ke Google Sheets agar tampil di katalog pelanggan.</p>
+      <div id="settings-menu-photo-list" class="photo-admin-list"></div>
+
+      <button class="btn-primary full-width mt-1" id="btn-save-assets" onclick="saveCustomerSettings()">
+        Simpan & Kirim Foto ke Cloud
+      </button>
+    </div>
+  </main>
+
+  <!-- MODAL SUKSES ORDER -->
+  <div id="modal-success" class="modal-overlay hidden">
+    <div class="modal-card center-card">
+      <div class="success-icon">✅</div>
+      <h2>Pesanan Terkirim ke Kasir!</h2>
+      <p id="success-detail"></p>
+      <p style="font-size:0.78rem; color:#586959; margin-top:8px;">
+        Struk pesanan telah otomatis terunduh ke perangkat Anda.
+      </p>
+      <button type="button" class="btn-secondary full-width mt-1" onclick="downloadLastCustomerReceipt()">
+        📥 Download Ulang Struk (PNG)
+      </button>
+      <button type="button" class="btn-primary full-width mt-1" onclick="resetAfterOrder()">
+        Buat Pesanan Baru
+      </button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
