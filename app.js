@@ -92,7 +92,12 @@ function applyLoadedStoreData(data) {
 
   const qrisArea = document.getElementById('qris-display-area');
   if (storeInfo.qrisImage) {
-    qrisArea.innerHTML = `<img src="${storeInfo.qrisImage}" alt="QRIS Pembayaran" class="qris-img" />`;
+    qrisArea.innerHTML = `
+      <img src="${storeInfo.qrisImage}" alt="QRIS Pembayaran" class="qris-img" />
+      <button type="button" class="btn-secondary full-width mt-1" onclick="downloadQrisImage()">
+        📥 Download Gambar QRIS
+      </button>
+    `;
   } else {
     qrisArea.innerHTML = `<p class="empty-msg">Gambar QRIS belum diunggah oleh admin kasir.</p>`;
   }
@@ -104,6 +109,21 @@ function applyLoadedStoreData(data) {
 
   renderCustomerPromos();
   renderCustomerMenu();
+}
+
+function downloadQrisImage() {
+  if (!storeInfo.qrisImage) {
+    alert('Gambar QRIS belum tersedia.');
+    return;
+  }
+
+  const storeSlug = (storeInfo.storeName || 'Kedai').replace(/\s+/g, '_');
+  const link = document.createElement('a');
+  link.href = storeInfo.qrisImage;
+  link.download = `QRIS_${storeSlug}.jpg`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
 
 function renderCustomerPromos() {
