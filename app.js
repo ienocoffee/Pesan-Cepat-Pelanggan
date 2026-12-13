@@ -93,10 +93,12 @@ function applyLoadedStoreData(data) {
   const qrisArea = document.getElementById('qris-display-area');
   if (storeInfo.qrisImage) {
     qrisArea.innerHTML = `
-      <img src="${storeInfo.qrisImage}" alt="QRIS Pembayaran" class="qris-img" />
-      <button type="button" class="btn-secondary full-width mt-1" onclick="downloadQrisImage()">
-        📥 Download Gambar QRIS
-      </button>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:8px 0;">
+        <img src="${storeInfo.qrisImage}" alt="QRIS Pembayaran" class="qris-img" style="margin:0;" />
+        <button type="button" class="btn-secondary" style="max-width:210px; width:100%;" onclick="downloadQrisImage()">
+          📥 Download Foto QRIS
+        </button>
+      </div>
     `;
   } else {
     qrisArea.innerHTML = `<p class="empty-msg">Gambar QRIS belum diunggah oleh admin kasir.</p>`;
