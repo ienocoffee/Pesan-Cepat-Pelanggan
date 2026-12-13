@@ -396,18 +396,45 @@ function downloadLastCustomerReceipt() {
   }
 }
 
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || '').trim().split(/\s+/);
+  const lines = [];
+  let currentLine = '';
+
+  words.forEach(word => {
+    const testLine = currentLine ? `${currentLine} ${word}` : word;
+    if (ctx.measureText(testLine).width <= maxWidth) {
+      currentLine = testLine;
+    } else {
+      if (currentLine) lines.push(currentLine);
+      currentLine = word;
+    }
+  });
+  if (currentLine) lines.push(currentLine);
+  return lines;
+}
+
 function generateAndDownloadReceipt(order) {
   const canvas = document.createElement('canvas');
   const width = 420;
   const lineHeight = 24;
-  const headerLines = 6;
+  const ctx = canvas.getContext('2d');
+
+  ctx.font = 'bold 20px sans-serif';
+  const nameLines = wrapCanvasText(ctx, (storeInfo.storeName || 'KEDAI PESAN CEPAT').toUpperCase(), width - 48);
+
+  ctx.font = '13px sans-serif';
+  const addressLines = storeInfo.storeAddress
+    ? wrapCanvasText(ctx, storeInfo.storeAddress, width - 48)
+    : [];
+
+  const headerLines = 4 + nameLines.length + addressLines.length;
   const itemLines = order.items.length * 2;
   const footerLines = 10;
   const height = 90 + (headerLines + itemLines + footerLines) * lineHeight;
 
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d');
 
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
@@ -421,15 +448,18 @@ function generateAndDownloadReceipt(order) {
   ctx.fillStyle = '#3f5841';
   ctx.font = 'bold 20px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText((storeInfo.storeName || 'KEDAI PESAN CEPAT').toUpperCase(), centerX, y);
-  y += 22;
+  nameLines.forEach(line => {
+    ctx.fillText(line, centerX, y);
+    y += 22;
+  });
 
   ctx.fillStyle = '#586959';
   ctx.font = '13px sans-serif';
-  if (storeInfo.storeAddress) {
-    ctx.fillText(storeInfo.storeAddress.slice(0, 48), centerX, y);
+  addressLines.forEach(line => {
+    ctx.fillText(line, centerX, y);
     y += 18;
-  }
+  });
+
   if (storeInfo.storeWa) {
     ctx.fillText('WA Kedai: ' + storeInfo.storeWa, centerX, y);
     y += 22;
