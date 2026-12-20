@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Cepat - Coffee Shop</title>
+  <link rel="stylesheet" href="css/order.css?v=7" />
+</head>
+<body>
+  <header class="shop-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <img id="order-shop-logo" src="" alt="Logo Kedai" class="shop-logo hidden" />
+        <div id="order-logo-fallback" class="brand-badge">KOPI</div>
+        <div class="shop-details">
+          <h1 id="order-shop-name">IENO COFFEE</h1>
+          <p id="order-shop-address" class="small text-light">Alamat kedai belum diatur</p>
+          <div class="shop-contacts">
+            <span id="order-shop-sosmed" class="contact-pill hidden">@ienocoffee</span>
+            <a id="order-shop-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="contact-pill wa-pill hidden">WhatsApp Kedai</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="online-promo-banner" class="promo-banner hidden"></div>
+  </header>
+
+  <main class="container">
+    <div class="search-box">
+      <input type="text" id="order-search" placeholder="Cari menu kopi, non-coffee, snack..." oninput="renderCustomerMenu()" />
+    </div>
+
+    <div id="order-categories" class="cat-scroll"></div>
+
+    <div id="customer-menu-grid" class="square-menu-grid"></div>
+  </main>
+
+  <div id="floating-cart" class="floating-cart hidden" onclick="openCheckoutModal()">
+    <div>
+      <strong id="float-count">0 Item</strong>
+      <div class="small">Lanjut isi data dan bayar QRIS</div>
+    </div>
+    <div class="float-total" id="float-total">Rp 0</div>
+  </div>
+
+  <div id="checkout-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Checkout Pesan Cepat</h3>
+        <button class="btn-close" onclick="closeCheckoutModal()">Tutup</button>
+      </div>
+
+      <div id="checkout-items" class="checkout-list"></div>
+
+      <div class="form-group">
+        <label>Nama Pemesan <span class="req">*</span></label>
+        <input type="text" id="cust-name" placeholder="Masukkan nama lengkap Anda" required />
+      </div>
+
+      <div class="form-group">
+        <label>Nomor WhatsApp Aktif <span class="req">*</span></label>
+        <input type="tel" id="cust-wa" placeholder="Contoh: 081234567890" required />
+      </div>
+
+      <div class="form-group">
+        <label>Waktu Pengambilan di Kedai <span class="req">*</span></label>
+        <select id="cust-pickup-time" required></select>
+        <small class="muted" style="font-size:0.75rem;">Pilihan jam otomatis menyesuaikan waktu saat ini (minimal jarak 30 menit).</small>
+      </div>
+
+      <div class="form-group">
+        <label>Catatan Tambahan (Opsional)</label>
+        <input type="text" id="cust-note" placeholder="Contoh: Less sugar, es batu dipisah" />
+      </div>
+
+      <div class="qris-card">
+        <div class="qris-badge">Pembayaran Khusus QRIS</div>
+        <p class="small" style="margin-top:6px;"><strong>1. Scan QRIS Kedai di bawah ini sesuai Total Bayar:</strong></p>
+        <img id="cust-qris-img" src="" alt="QRIS Kedai" class="qris-img hidden" />
+        <p id="cust-qris-empty" class="small muted" style="margin:8px 0;">Foto QRIS belum diunggah di Pengaturan Aplikasi HPP.</p>
+
+        <div class="form-group" style="margin-top:12px;text-align:left;">
+          <label><strong>2. Upload Foto Bukti Pembayaran <span class="req">*</span></strong></label>
+          <input type="file" id="cust-payment-proof" accept="image/*" onchange="previewPaymentProof(event)" />
+          <img id="proof-preview-img" src="" alt="Pratinjau Bukti Transfer" class="qris-img hidden" style="margin-top:8px;" />
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="sum-row"><span>Subtotal</span><span id="co-subtotal">Rp 0</span></div>
+        <div class="sum-row disc"><span>Diskon Promo</span><span id="co-discount">- Rp 0</span></div>
+        <div class="sum-row total"><span>Total Bayar QRIS</span><span id="co-total">Rp 0</span></div>
+      </div>
+
+      <button id="btn-submit-order" class="btn btn-primary btn-block" onclick="submitCustomerOrder()">
+        Kirim Pesanan dan Download Struk
+      </button>
+    </div>
+  </div>
+
+  <div id="success-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="text-align:center;">
+      <div class="success-badge">BERHASIL</div>
+      <h3>Pesanan Terkirim dan Struk Terdownload</h3>
+      <p class="muted small" style="margin:6px 0 14px;">File gambar struk pesanan otomatis terunduh ke perangkat Anda. Silakan klik tombol di bawah untuk mengirim konfirmasi ke WhatsApp kedai.</p>
+      <div id="order-receipt-box" class="receipt-summary"></div>
+      <button type="button" class="btn btn-outline btn-block" style="margin-bottom:8px;" onclick="reDownloadLastReceipt()">
+        Download Ulang Gambar Struk
+      </button>
+      <a id="btn-wa-confirm" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-block" style="margin-bottom:8px;">
+        Kirim Konfirmasi ke WhatsApp Kedai
+      </a>
+      <button class="btn btn-primary btn-block" onclick="closeSuccessModal()">Pesan Menu Lainnya</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/order-sync.js?v=7"></script>
+  <script src="js/order-app.js?v=7"></script>
+</body>
+</html>
